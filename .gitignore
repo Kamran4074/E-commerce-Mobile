@@ -1,0 +1,45 @@
+# ---------- Secrets (never commit) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+credentials.json
+
+# ---------- Dependencies ----------
+node_modules/
+
+# ---------- Local data / generated files ----------
+backend/.mongo-data/
+coverage/
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.tsbuildinfo
+
+# ---------- Expo / React Native build output ----------
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+mobile/ios/
+mobile/android/
+.kotlin/
+
+# ---------- Editor / OS / tool files ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/
+
+# ---------- Unused template leftovers (not part of the app) ----------
+mobile/AGENTS.md
+mobile/LICENSE
