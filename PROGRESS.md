@@ -167,7 +167,7 @@ Shipping: free if items total ≥ 999, else 49 (same constants in `mobile/src/ut
 - [x] App runs on a real phone with Expo Go (user confirmed 2026-12-08)
 - [ ] Full manual test of every screen (checklist given to user) and fix anything found
 - [ ] Screenshots + demo video (2–3 min) → add to README
-- [ ] `git init` at the root + commits + push to GitHub
+- [x] Pushed to https://github.com/Kamran4074/E-commerce-Mobile (main, 3 commits: backend / mobile / docs) on 2026-12-08
 - [ ] Postman collection
 - [ ] Deploy backend (Render) + MongoDB Atlas; set `EXPO_PUBLIC_API_URL`
 - [ ] GitHub Actions CI running `npm test`
