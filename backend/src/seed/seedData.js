@@ -9,7 +9,11 @@ const products = require('./products');
 const { isDev } = require('../utils/env');
 const { updateProductRating } = require('../controllers/reviewController');
 
-const DEMO_USER = { name: 'Demo User', email: 'demo@shop.com', password: '123456' };
+// Development login accounts. To add one, add a line here and restart the backend.
+// Add role: 'admin' to make it an admin (leave it out for a normal customer).
+const DEMO_USERS = [
+  { name: 'Demo User', email: 'demo@shop.com', password: '123456' },
+];
 const ADMIN_EMAIL = 'admin@shop.com';
 
 // Fake customers who wrote the sample reviews (random passwords: nobody logs in as them)
@@ -29,12 +33,15 @@ async function ensureAdmin() {
   console.log(`Created admin account (${ADMIN_EMAIL})`);
 }
 
-// Demo customer (development only, known password). Recreated on start if missing, so a
-// half-finished seed (e.g. one that ran during a server restart) can't lock you out.
-async function ensureDemoUser() {
-  if (!isDev() || (await User.exists({ email: DEMO_USER.email }))) return;
-  await User.create(DEMO_USER);
-  console.log(`Created demo account (${DEMO_USER.email})`);
+// Demo accounts (development only, known passwords). Each one is created on start if missing,
+// so a half-finished seed (e.g. one that ran during a server restart) can't lock you out.
+async function ensureDemoUsers() {
+  if (!isDev()) return;
+  for (const account of DEMO_USERS) {
+    if (await User.exists({ email: account.email })) continue;
+    await User.create(account); // User.create, so the password is hashed
+    console.log(`Created demo account (${account.email})`);
+  }
 }
 
 async function seedReviews(insertedProducts) {
@@ -74,14 +81,17 @@ async function resetAndSeed() {
     Cart.deleteMany({}),
     Order.deleteMany({}),
     Review.deleteMany({}),
-    User.deleteMany({ email: { $in: [DEMO_USER.email, ...REVIEWERS.map((_, i) => `reviewer${i + 1}@example.com`)] } }),
+    User.deleteMany({
+      email: { $in: [...DEMO_USERS.map((u) => u.email), ...REVIEWERS.map((_, i) => `reviewer${i + 1}@example.com`)] },
+    }),
   ]);
   const inserted = await Product.insertMany(products.map(({ rating, numReviews, ...p }) => p)); // ratings come from reviews
   const reviewCount = await seedReviews(inserted);
-  const demo = await User.create(DEMO_USER);
-  await RefreshToken.deleteMany({ user: demo._id });
+  const demos = await Promise.all(DEMO_USERS.map((account) => User.create(account)));
+  await RefreshToken.deleteMany({ user: { $in: demos.map((u) => u._id) } });
   await ensureAdmin();
-  console.log(`Seeded ${inserted.length} products, ${reviewCount} reviews and demo user (demo@shop.com / 123456)`);
+  const logins = DEMO_USERS.map((u) => `${u.email} / ${u.password}`).join(', ');
+  console.log(`Seeded ${inserted.length} products, ${reviewCount} reviews and demo users (${logins})`);
 }
 
 // On server start: seed an empty database; always make sure the admin exists
@@ -93,7 +103,7 @@ async function seedIfEmpty() {
     await resetAndSeed();
   }
   await ensureAdmin();
-  await ensureDemoUser();
+  await ensureDemoUsers();
 }
 
 module.exports = { resetAndSeed, seedIfEmpty };
